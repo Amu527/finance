@@ -927,7 +927,7 @@ function normalizeState(){
 normalizeState();
 /* ---------------- 局域网同步 ---------------- */
 function syncUrl(){ if(SYNC.base.indexOf('textdb.dev')>=0) return SYNC.base; return SYNC.base+'/api/app/finance/data'; }
-function syncHeaders(extra){ var h=extra||{}; if(SYNC.key) h['X-Sync-Key']=SYNC.key; return h; }
+function syncHeaders(extra){ var h=extra||{}; if(SYNC.key && SYNC.base.indexOf('textdb.dev')<0) h['X-Sync-Key']=SYNC.key; return h; }
 function setSyncState(txt){ var el=$('#syncStateTxt'); if(el) el.textContent=txt; }
 function syncPush(){
   if(!SYNC.enabled) return;
@@ -986,6 +986,10 @@ function testSyncConn(){
   const k=$('#syKey')?$('#syKey').value.trim():'';
   const st=$('#syTest');
   if(st) st.textContent='测试中…';
+  if(b.indexOf('textdb.dev')>=0){
+    fetch(b,{cache:'no-store'}).then(function(r){ if(st) st.textContent = r.ok?'✅ 云端同步地址可用，点「保存并连接」即可':'⚠️ 云端地址返回 HTTP '+r.status; }).catch(function(){ if(st) st.textContent='❌ 连不上云端同步地址'; });
+    return;
+  }
   const t=setTimeout(function(){ if(st) st.textContent='❌ 超时：隧道可能没开或地址已失效'; },15000);
   fetch((b||'')+'/api/app/finance/ping',{cache:'no-store'}).then(function(r){
     clearTimeout(t);
