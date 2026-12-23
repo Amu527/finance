@@ -880,7 +880,7 @@ function emptyData(){
 let state = JSON.parse(localStorage.getItem('sanjinLedger')||'null');
 const SYNC_DEFAULT_BASE='https://textdb.dev/api/data/amujin0gbsz1b7k0';
 const SYNC={enabled:false,lastTs:0,pushT:null,pollT:null,
-  base:(localStorage.getItem('sanjinSyncBase')||SYNC_DEFAULT_BASE).replace(/\/+$/,''),
+  base:(function(){var b=localStorage.getItem('sanjinSyncBase')||'';if(b.indexOf('textdb.dev')>=0)return b;return SYNC_DEFAULT_BASE;})().replace(/\/+$/,''),
   key:localStorage.getItem('sanjinSyncKey')||''};
 if(!state){ state=emptyData(); save(); }
 if(!state.buyUnits){ state.buyUnits=['斤','公斤','两','袋','瓶','箱','个']; }
