@@ -116,6 +116,30 @@
     #sideNav{display:none !important;left:0 !important;top:0 !important;bottom:0 !important;width:min(80vw,270px) !important;margin:0 !important;border-radius:0 !important;border:none !important;border-right:1px solid #eef2ee !important;box-shadow:0 10px 40px rgba(0,0,0,.28) !important;z-index:80 !important;transform:translateX(-100%)}
     #sideNav.open{display:flex !important;transform:translateX(0) !important}
   }
+  /* ============ 底部导航栏 ============ */
+  #mainWrap{padding-bottom:88px !important}
+  #bottomNav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:stretch;gap:2px;
+    padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid #eef2ee;
+    box-shadow:0 -6px 22px rgba(15,23,42,.07)}
+  #bottomNav.hidden{display:none}
+  .bn-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    border:none;background:none;color:#94a3b8;font-size:10.5px;font-weight:600;padding:4px 0 3px;border-radius:12px;
+    cursor:pointer;transition:color .15s,background .15s;font-family:inherit;-webkit-tap-highlight-color:transparent}
+  .bn-item svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+  .bn-item.active{color:#16a34a}
+  .bn-item.active svg{stroke-width:2.1;transform:translateY(-1px)}
+  .bn-item:active{background:#f0fdf4}
+  @media (min-width:1024px){
+    #bottomNav{left:50%;right:auto;transform:translateX(-50%);width:min(560px,92vw);bottom:10px;border:1px solid #eef2ee;border-radius:18px;box-shadow:0 10px 30px rgba(15,23,42,.12)}
+  }
+  /* ============ 我的页面 ============ */
+  .mine-row{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:none;background:none;border-radius:12px;cursor:pointer;font-family:inherit;text-align:left;transition:background .15s}
+  .mine-row:hover{background:#f5faf7}
+  .mine-row:active{background:#ecfdf3}
+  .mine-ic{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex:none}
+  .mine-ic svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .mine-arrow{margin-left:auto;color:#cbd5e1;font-size:18px;line-height:1}
 </style>
 </head>
 <body class="bg-gray-100 min-h-screen">
@@ -218,6 +242,30 @@
     <button data-tab="review" onclick="goTab('review')" class="nav-item"><span class="text-base leading-none">📊</span>每月复盘</button>
     <button data-tab="summary" onclick="goTab('summary')" class="nav-item"><span class="text-base leading-none">📈</span>数据总汇</button>
     <button data-tab="assets" onclick="goTab('assets')" class="nav-item"><span class="text-base leading-none">💴</span>总资产</button>
+  </nav>
+
+  <!-- 底部导航栏 -->
+  <nav id="bottomNav" class="hidden">
+    <button class="bn-item" data-tab="home" onclick="goTab('home')" aria-label="首页">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+      <span>首页</span>
+    </button>
+    <button class="bn-item" data-tab="buy" onclick="goTab('buy')" aria-label="支出记账">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="20.5" r="1.3"/><circle cx="18" cy="20.5" r="1.3"/><path d="M2.5 3h2.2l2.3 11.2a1.8 1.8 0 0 0 1.8 1.4h8.6a1.8 1.8 0 0 0 1.8-1.4L21 7H6"/></svg>
+      <span>支出</span>
+    </button>
+    <button class="bn-item" data-tab="sell" onclick="goTab('sell')" aria-label="收入记账">
+      <svg viewBox="0 0 24 24"><path d="M3 7.5V6a2 2 0 0 1 2-2h12.5v3.5"/><path d="M3 7.5h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M16.5 13.5h1.5"/></svg>
+      <span>收入</span>
+    </button>
+    <button class="bn-item" data-tab="summary" onclick="goTab('summary')" aria-label="数据总汇">
+      <svg viewBox="0 0 24 24"><path d="M4 20V4"/><path d="M4 20h16"/><rect x="7" y="12" width="3" height="5"/><rect x="12" y="8" width="3" height="9"/><rect x="17" y="5" width="3" height="12"/></svg>
+      <span>报表</span>
+    </button>
+    <button class="bn-item" data-tab="mine" onclick="goTab('mine')" aria-label="我的">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/></svg>
+      <span>我的</span>
+    </button>
   </nav>
 
   <!-- ========== 首页 ========== -->
@@ -726,6 +774,79 @@
     <div id="summaryContent"></div>
   </section>
 
+  <!-- ========== 我的 ========== -->
+  <section id="panel-mine" class="panel hidden">
+    <div class="p-4 space-y-4">
+      <div class="rounded-2xl text-white p-5 shadow-lg" style="background:linear-gradient(135deg,#16a34a,#15803d)">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-white/25 flex items-center justify-center text-3xl font-bold text-black">叁</div>
+          <div>
+            <p class="text-lg font-bold">叁金 · 记账台</p>
+            <p class="text-xs text-green-100 mt-1">小本生意 · 收支记账，轻松管理您的账目</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mt-4 text-center">
+          <div class="rounded-xl bg-white/15 py-2">
+            <p class="text-[11px] text-green-100">总资产</p>
+            <p class="font-bold mt-1" id="mineAssets">¥0.00</p>
+          </div>
+          <div class="rounded-xl bg-white/15 py-2">
+            <p class="text-[11px] text-green-100">账户</p>
+            <p class="font-bold mt-1" id="mineAccts">0</p>
+          </div>
+          <div class="rounded-xl bg-white/15 py-2">
+            <p class="text-[11px] text-green-100">记录</p>
+            <p class="font-bold mt-1" id="mineRecords">0</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card p-2">
+        <button class="mine-row" onclick="goTab('assets')">
+          <span class="mine-ic bg-emerald-50 text-emerald-600"><svg viewBox="0 0 24 24"><path d="M3 7.5V6a2 2 0 0 1 2-2h12.5v3.5"/><path d="M3 7.5h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M16.5 13.5h1.5"/></svg></span>
+          <span><span class="text-sm font-semibold text-gray-800">账户与总资产</span><span class="block text-xs text-gray-400 mt-0.5">管理各账户余额</span></span>
+          <span class="mine-arrow">›</span>
+        </button>
+        <button class="mine-row" onclick="goTab('review')">
+          <span class="mine-ic bg-blue-50 text-blue-600"><svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/></svg></span>
+          <span><span class="text-sm font-semibold text-gray-800">每月复盘</span><span class="block text-xs text-gray-400 mt-0.5">看每月收支与利润</span></span>
+          <span class="mine-arrow">›</span>
+        </button>
+        <button class="mine-row" onclick="goTab('summary')">
+          <span class="mine-ic bg-amber-50 text-amber-600"><svg viewBox="0 0 24 24"><path d="M4 20V4"/><path d="M4 20h16"/><rect x="7" y="12" width="3" height="5"/><rect x="12" y="8" width="3" height="9"/><rect x="17" y="5" width="3" height="12"/></svg></span>
+          <span><span class="text-sm font-semibold text-gray-800">数据总汇</span><span class="block text-xs text-gray-400 mt-0.5">全部收支趋势统计</span></span>
+          <span class="mine-arrow">›</span>
+        </button>
+      </div>
+
+      <div class="card p-2">
+        <button class="mine-row" onclick="openSyncSettings()">
+          <span class="mine-ic bg-sky-50 text-sky-600"><svg viewBox="0 0 24 24"><path d="M12 3v3"/><path d="M12 18v3"/><path d="M4.2 7.5l2.6 1.5"/><path d="M17.2 15l2.6 1.5"/><path d="M4.2 16.5l2.6-1.5"/><path d="M17.2 9l2.6-1.5"/><circle cx="12" cy="12" r="3.2"/></svg></span>
+          <span><span class="text-sm font-semibold text-gray-800">数据同步</span><span class="block text-xs text-gray-400 mt-0.5">多设备同步账本数据</span></span>
+          <span class="mine-arrow">›</span>
+        </button>
+        <button class="mine-row" onclick="autoExportNow(false)">
+          <span class="mine-ic bg-violet-50 text-violet-600"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 20h16"/></svg></span>
+          <span><span class="text-sm font-semibold text-gray-800">立即备份</span><span class="block text-xs text-gray-400 mt-0.5">导出当前账本数据</span></span>
+          <span class="mine-arrow">›</span>
+        </button>
+        <button class="mine-row" onclick="goPortal()">
+          <span class="mine-ic bg-gray-100 text-gray-600"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10.5V20h12v-9.5"/></svg></span>
+          <span><span class="text-sm font-semibold text-gray-800">返回门户</span><span class="block text-xs text-gray-400 mt-0.5">回到阿木工作台</span></span>
+          <span class="mine-arrow">›</span>
+        </button>
+        <button class="mine-row" onclick="goTab('landing')">
+          <span class="mine-ic bg-green-50 text-green-600"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></span>
+          <span><span class="text-sm font-semibold text-gray-800">放回主页</span><span class="block text-xs text-gray-400 mt-0.5">回到品牌封面页</span></span>
+          <span class="mine-arrow">›</span>
+        </button>
+      </div>
+
+      <p class="text-center text-xs text-gray-400 leading-6">数据仅保存在本机浏览器 · 建议定期备份</p>
+    </div>
+  </section>
+
+
   <!-- 弹窗 -->
   <div id="modal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
     <div class="card w-full max-w-lg p-5 fade">
@@ -905,7 +1026,7 @@ if(!state.accounts){ state.accounts=[
 }
 if(state.accounts){ state.accounts.forEach(function(a){ if(a.group==='bank'&&a.name==='银行卡1')a.name='建设银行'; if(a.group==='bank'&&a.name==='银行卡2')a.name='农业银行'; }); }
 if(state.accounts && !state.accounts.some(function(a){return a.name==='收款微信';})){ state.accounts.push({id:'ac_wx_pay',group:'wechat',name:'收款微信',balance:0}); save(); }
-function save(){ localStorage.setItem('sanjinLedger', JSON.stringify(state)); if(typeof syncPush==='function') syncPush(); }
+function save(){ try{ trackDeletes(); }catch(e){} localStorage.setItem('sanjinLedger', JSON.stringify(state)); if(typeof syncPush==='function') syncPush(); }
 /* 同步/外部数据替换 state 后补齐缺失字段（否则品名、单位等管理弹窗会报错点不动） */
 function normalizeState(){
   if(!state){ state=emptyData(); }
@@ -938,24 +1059,88 @@ function syncPush(){
       .then(function(r){return r.text();}).then(function(){ SYNC.lastTs=ts; }).catch(function(){});
   },300);
 }
+/* ---------------- 合并同步（防覆盖：按记录 id 并集合并 + 墓碑删除） ---------------- */
+var _IDMAP={buy:'buyItems',sell:'sellItems',other:'otherItems',extra:'extraItems'};
+var _prevIds={buy:null,sell:null,other:null,extra:null};
+function _ids(arr){ return (arr||[]).map(function(x){ return x&&x.id; }).filter(Boolean); }
+function _tombOf(s){ s=s||{}; if(!s.tomb||typeof s.tomb!=='object') s.tomb={}; ['buy','sell','other','extra'].forEach(function(k){ if(!Array.isArray(s.tomb[k])) s.tomb[k]=[]; }); return s.tomb; }
+function _initPrevIds(){ if(!state) return; ['buy','sell','other','extra'].forEach(function(k){ _prevIds[k]=_ids(state[_IDMAP[k]]); }); }
+function trackDeletes(){
+  if(!state) return;
+  var t=_tombOf(state);
+  ['buy','sell','other','extra'].forEach(function(k){
+    var cur=_ids(state[_IDMAP[k]]);
+    var prev=_prevIds[k];
+    if(prev){ prev.forEach(function(id){ if(cur.indexOf(id)<0 && t[k].indexOf(id)<0) t[k].push(id); }); }
+    _prevIds[k]=cur;
+    if(t[k].length>500) t[k]=t[k].slice(-500);
+  });
+}
+function _sortById(arr){ return arr.slice().sort(function(a,b){ return String(a&&a.id||'').localeCompare(String(b&&b.id||'')); }); }
+function mergeState(local, remote){
+  local=local||{}; remote=remote||{};
+  var out=JSON.parse(JSON.stringify(remote));
+  Object.keys(local).forEach(function(k){ if(out[k]===undefined) out[k]=local[k]; });
+  var t={buy:[],sell:[],other:[],extra:[]};
+  [local,remote].forEach(function(s){
+    var ts=_tombOf(s);
+    ['buy','sell','other','extra'].forEach(function(k){
+      (ts[k]||[]).forEach(function(id){ if(t[k].indexOf(id)<0) t[k].push(id); });
+    });
+  });
+  out.tomb=t;
+  ['buy','sell','other','extra'].forEach(function(k){
+    var key=_IDMAP[k];
+    var map={}, noid=[];
+    (remote[key]||[]).forEach(function(x){ if(x&&x.id){ map[x.id]=x; } else if(x) noid.push(x); });
+    (local[key]||[]).forEach(function(x){ if(x&&x.id){ map[x.id]=x; } else if(x) noid.push(x); });
+    var arr=[];
+    Object.keys(map).forEach(function(id){ if(t[k].indexOf(id)<0) arr.push(map[id]); });
+    out[key]=_sortById(arr).concat(noid);
+  });
+  var am={}, ao=[];
+  (remote.accounts||[]).forEach(function(a){ if(a&&a.id){ if(!am[a.id]) ao.push(a.id); am[a.id]=a; } });
+  (local.accounts||[]).forEach(function(a){ if(a&&a.id){ if(!am[a.id]) ao.push(a.id); am[a.id]=a; } });
+  if(ao.length) out.accounts=ao.map(function(id){ return am[id]; });
+  ['buyCats','sellCats','otherCats','extraCats','buyUnits','otherUnits','extraUnits'].forEach(function(k){
+    var seen={}, arr=[];
+    (local[k]||[]).concat(remote[k]||[]).forEach(function(v){ if(v && !seen[v]){ seen[v]=1; arr.push(v); } });
+    if(arr.length) out[k]=arr;
+  });
+  if((local.tickets||[]).length > (out.tickets||[]).length) out.tickets=local.tickets;
+  return out;
+}
 function applyRemote(data){
-  if(!data) return;
-  state=data;
+  if(!data) return false;
+  var before=JSON.stringify(state);
+  state=mergeState(state, data);
   try{ normalizeState(); }catch(e){}
-  localStorage.setItem('sanjinLedger',JSON.stringify(state));
-  try{ renderAll(); }catch(e){}
-  try{ fillAcctSelect('buyPayAcct'); fillAcctSelect('otherPayAcct'); refreshBuyRowAccts(); fillAcctSelect('sellAcct',(state.accounts&&state.accounts.find(function(a){return a.name==='收款微信';})||{}).id); }catch(e){}
+  _initPrevIds();
+  var after=JSON.stringify(state);
+  localStorage.setItem('sanjinLedger',after);
+  if(after!==before){
+    try{ renderAll(); }catch(e){}
+    try{ fillAcctSelect('buyPayAcct'); fillAcctSelect('otherPayAcct'); refreshBuyRowAccts(); fillAcctSelect('sellAcct',(state.accounts&&state.accounts.find(function(a){return a.name==='收款微信';})||{}).id); }catch(e){}
+    return true;
+  }
+  return false;
 }
 function startSyncPoll(){
   if(SYNC.pollT) return;
   SYNC.pollT=setInterval(function(){
     fetch(syncUrl(),{headers:syncHeaders(),cache:'no-store'}).then(function(r){return r.text();}).then(function(txt){
       var res=null; try{ res=txt?JSON.parse(txt):null; }catch(e){}
-      if(res&&res.ts&&res.ts>SYNC.lastTs&&res.data){ SYNC.lastTs=res.ts; applyRemote(res.data); }
+      if(res&&res.ts&&res.ts>SYNC.lastTs&&res.data){
+        SYNC.lastTs=res.ts;
+        try{ localStorage.setItem('sanjinSnap', JSON.stringify({ts:res.ts,data:res.data})); }catch(e){}
+        var ch=applyRemote(res.data);
+        if(ch) syncPush();
+      }
     }).catch(function(){});
   },3000);
 }
 function syncInit(){
+  _initPrevIds();
   fetch(syncUrl(),{headers:syncHeaders(),cache:'no-store'}).then(function(r){
     if(!r.ok) throw new Error('HTTP '+r.status);
     return r.text();
@@ -963,10 +1148,28 @@ function syncInit(){
     var res=null; try{ res=txt?JSON.parse(txt):null; }catch(e){}
     SYNC.enabled=true; setSyncState('已连接云端同步');
     const ts=(res&&res.ts)||0;
-    if(ts>0&&res.data){ SYNC.lastTs=ts; applyRemote(res.data); }
+    if(ts>0&&res.data){
+      SYNC.lastTs=ts;
+      try{ localStorage.setItem('sanjinSnap', JSON.stringify({ts:ts,data:res.data})); }catch(e){}
+      var ch=applyRemote(res.data);
+      if(ch) syncPush();
+    }
     else { syncPush(); }
     startSyncPoll();
   }).catch(function(e){ setSyncState('未连接 · 本机模式（'+(e&&e.message?e.message:'网络不可达')+'）'); });
+}
+function restoreSnap(){
+  try{
+    var raw=localStorage.getItem('sanjinSnap'); if(!raw){ showTip('没有找到快照'); return; }
+    var snap=JSON.parse(raw); if(!snap||!snap.data){ showTip('快照为空'); return; }
+    confirmBox('恢复上次云端快照会覆盖当前数据（快照时间 '+new Date(snap.ts).toLocaleString('zh-CN')+'），确定恢复吗？', function(){
+      state=snap.data; try{ normalizeState(); }catch(e){}
+      _initPrevIds();
+      localStorage.setItem('sanjinLedger', JSON.stringify(state));
+      closeModal(); try{ renderAll(); }catch(e){}
+      showTip('已恢复快照');
+    }, '恢复');
+  }catch(e){ showTip('恢复失败'); }
 }
 function openSyncSettings(){
   openModal(
@@ -978,6 +1181,7 @@ function openSyncSettings(){
     +'<button onclick="testSyncConn()" class="mt-3 w-full rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 py-2 text-sm">🔍 测试连接</button>'
     +'<p id="syTest" class="text-xs mt-1 text-gray-500"></p>'
     +'<button onclick="saveSyncSettings()" class="mt-3 w-full rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white py-2 text-sm">保存并连接</button>'
+    +'<button onclick="restoreSnap()" class="mt-2 w-full rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 py-2 text-sm">⏪ 恢复上次云端快照</button>'
     +'<p class="text-xs text-gray-400 mt-2 leading-relaxed">局域网内可留空，自动用当前网址；用 GitHub Pages 打开时，填家里隧道生成的 https 地址。</p>'
   ,'同步设置',false);
 }
@@ -2660,6 +2864,7 @@ function goTab(name){
     $$('.panel').forEach(function(p){ p.classList.add('hidden'); });
     const pl=$('#panel-landing'); if(pl) pl.classList.remove('hidden');
     const sn=$('#sideNav'); if(sn) sn.classList.add('hidden');
+    const bn0=$('#bottomNav'); if(bn0) bn0.classList.add('hidden');
     const gh=$('#globalHeader'); if(gh) gh.classList.add('hidden');
     const main=$('#mainWrap'); if(main) main.style.paddingLeft='';
     setSide(false);
@@ -2672,10 +2877,12 @@ function goTab(name){
     else { hb.textContent='↩ 放回首页'; hb.setAttribute('onclick',"goTab('home')"); }
   }
   const isM=isMobile();
+  const bn=$('#bottomNav'); if(bn) bn.classList.remove('hidden');
   const sn=$('#sideNav'); if(sn){ if(name==='home') sn.classList.add('hidden'); else sn.classList.remove('hidden'); }
   setSide(false);
   const main=$('#mainWrap'); if(main) main.style.paddingLeft = (name==='home'||isM) ? '' : '12rem';
   $$('#sideNav .nav-item').forEach(function(b){ b.classList.toggle('active', b.dataset.tab===name); });
+  $$('#bottomNav .bn-item').forEach(function(b){ b.classList.toggle('active', b.dataset.tab===name || (name==='review' && b.dataset.tab==='summary')); });
   $$('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));
   $$('.panel').forEach(p=>p.classList.add('hidden'));
   const pa=$('#panel-'+name); if(pa) pa.classList.remove('hidden');
@@ -2683,7 +2890,19 @@ function goTab(name){
   if(name==='summary') renderSummary();
   if(name==='home'){ renderHome(); renderAutoExportBar(); }
   if(name==='assets') renderAssets();
+  if(name==='mine') renderMine();
   if(name==='extra'){ try{ renderExtra(); }catch(e){} }
+}
+
+/* ---------------- 我的页面 ---------------- */
+function renderMine(){
+  const acc=state.accounts||[];
+  const total=acc.reduce(function(sum,a){ return sum+(Number(a.balance)||0); },0);
+  const n=(state.buyItems||[]).length+(state.sellItems||[]).length+(state.otherItems||[]).length+(state.extraItems||[]).length;
+  const set=function(id,v){ const e=document.getElementById(id); if(e) e.textContent=v; };
+  set('mineAssets','¥'+money(total).toFixed(2));
+  set('mineAccts',acc.length);
+  set('mineRecords',n);
 }
 function renderHome(){
   const d=todayStr; let bb=0, ss=0, ti=0, te=0, asset=0;
