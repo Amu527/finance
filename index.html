@@ -1108,6 +1108,23 @@ function mergeState(local, remote){
     if(arr.length) out[k]=arr;
   });
   if((local.tickets||[]).length > (out.tickets||[]).length) out.tickets=local.tickets;
+  // 整批重复保护：若某类记录有 >=25% 的内容重复（常见于导入/重建导致 id 变化），自动按内容去重并记墓碑
+  ['buy','sell','other','extra'].forEach(function(k){
+    var key=_IDMAP[k], arr=out[key]||[];
+    if(arr.length<20) return;
+    var g={};
+    arr.forEach(function(x){ var kk=(x.date||'')+'|'+(x.cat||'')+'|'+(x.amount||'')+'|'+(x.qty||''); (g[kk]=g[kk]||[]).push(x); });
+    var dupCount=0; Object.keys(g).forEach(function(kk){ if(g[kk].length>1) dupCount+=g[kk].length-1; });
+    if(dupCount < arr.length*0.25) return;
+    var kept=[];
+    Object.keys(g).forEach(function(kk){
+      var v=g[kk];
+      v.sort(function(a,b){ return String(b.id||'').localeCompare(String(a.id||'')); });
+      kept.push(v[0]);
+      v.slice(1).forEach(function(x){ if(x&&x.id && t[k].indexOf(x.id)<0) t[k].push(x.id); });
+    });
+    out[key]=_sortById(kept);
+  });
   return out;
 }
 function applyRemote(data){
@@ -1130,9 +1147,9 @@ function startSyncPoll(){
   SYNC.pollT=setInterval(function(){
     fetch(syncUrl(),{headers:syncHeaders(),cache:'no-store'}).then(function(r){return r.text();}).then(function(txt){
       var res=null; try{ res=txt?JSON.parse(txt):null; }catch(e){}
-      if(res&&res.ts&&res.ts>SYNC.lastTs&&res.data){
-        SYNC.lastTs=res.ts;
-        try{ localStorage.setItem('sanjinSnap', JSON.stringify({ts:res.ts,data:res.data})); }catch(e){}
+      if(res&&res.data){
+        if(res.ts) SYNC.lastTs=res.ts;
+        try{ localStorage.setItem('sanjinSnap', JSON.stringify({ts:res.ts||Date.now(),data:res.data})); }catch(e){}
         var ch=applyRemote(res.data);
         if(ch) syncPush();
       }
@@ -1156,7 +1173,7 @@ function syncInit(){
     }
     else { syncPush(); }
     startSyncPoll();
-  }).catch(function(e){ setSyncState('未连接 · 本机模式（'+(e&&e.message?e.message:'网络不可达')+'）'); });
+  }).catch(function(e){ setSyncState('连接中…（网络慢，5 秒后重试）'); setTimeout(function(){ try{ syncInit(); }catch(e2){} }, 5000); });
 }
 function restoreSnap(){
   try{
