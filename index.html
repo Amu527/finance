@@ -1030,6 +1030,7 @@ function save(){ try{ trackDeletes(); }catch(e){} localStorage.setItem('sanjinLe
 /* 同步/外部数据替换 state 后补齐缺失字段（否则品名、单位等管理弹窗会报错点不动） */
 function normalizeState(){
   if(!state){ state=emptyData(); }
+  try{ delete state.finance; delete state.assets; delete state.auth; }catch(e){}
   if(!state.buyItems){ state.buyItems=[]; }
   if(!state.sellItems){ state.sellItems=[]; }
   if(!state.otherItems){ state.otherItems=[]; }
@@ -1145,6 +1146,7 @@ function applyRemote(data){
 function startSyncPoll(){
   if(SYNC.pollT) return;
   SYNC.pollT=setInterval(function(){
+    if(document.hidden) return;
     fetch(syncUrl(),{headers:syncHeaders(),cache:'no-store'}).then(function(r){return r.text();}).then(function(txt){
       var res=null; try{ res=txt?JSON.parse(txt):null; }catch(e){}
       if(res&&res.data){
@@ -1154,7 +1156,7 @@ function startSyncPoll(){
         if(ch) syncPush();
       }
     }).catch(function(){});
-  },3000);
+  },10000);
 }
 function syncInit(){
   _initPrevIds();
